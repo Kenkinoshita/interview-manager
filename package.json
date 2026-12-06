@@ -1,0 +1,12 @@
+{
+  "name": "interview-manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Google Workspace組織内向けエンジニア顔合わせ管理",
+  "scripts": {
+    "test": "node --test test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

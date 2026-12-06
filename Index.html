@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <base target="_top">
+  <style>
+    :root{color-scheme:light;--ink:#18352e;--muted:#6a7973;--green:#24644f;--line:#e1e7e1;--bg:#f6f7f2}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif}button,input,select,textarea{font:inherit}button,a,input,select,textarea{outline-offset:4px}button{cursor:pointer}button:disabled{cursor:wait;opacity:.5}a{color:var(--green)}.shell{max-width:1440px;margin:auto;padding:36px 44px}header{display:flex;justify-content:space-between;gap:24px;align-items:center;margin-bottom:36px}.brand{display:flex;align-items:center;gap:13px}.logo{width:42px;height:42px;display:grid;place-items:center;background:var(--ink);color:white;border-radius:13px;font-size:21px}.eyebrow{font-size:10px;letter-spacing:2px;font-weight:700;color:var(--muted)}.brand strong{display:block;font-size:16px;margin-top:4px}.account{font-size:11px;color:var(--muted);text-align:right}.secure{display:block;margin-bottom:5px;color:var(--green)}.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:26px}h1{font-size:30px;letter-spacing:-1px;margin:0 0 10px}.intro p{margin:0;color:var(--muted);line-height:1.7}.btn{border:1px solid var(--line);padding:11px 16px;border-radius:9px;background:white;color:var(--ink);display:inline-flex;justify-content:center;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}.primary{background:var(--green);border-color:var(--green);color:white;font-weight:600}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}.metric{background:white;border:1px solid var(--line);border-radius:12px;padding:20px 22px}.metric span{font-size:12px;color:var(--muted)}.metric strong{display:block;font-size:30px;font-weight:600;margin-top:12px}.metric small{font-size:12px;font-weight:400;margin-left:8px;color:var(--muted)}.metric:first-child{background:#eaf0e7}.panel{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}.toolbar{padding:20px;display:flex;gap:12px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}.search{flex:1;min-width:180px}.toolbar input,.toolbar select{background:#fafbf8;border:1px solid var(--line);border-radius:8px;padding:11px 13px;color:var(--ink);width:100%}.filter{min-width:145px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px;text-align:left}th{font-size:11px;font-weight:500;letter-spacing:.3px;color:var(--muted);padding:14px 20px;background:#fafbf8;border-bottom:1px solid var(--line)}td{padding:20px;border-bottom:1px solid #edf0eb;vertical-align:top}tbody tr:hover{background:#fcfdf9}td:first-child{min-width:155px}td:nth-child(4){max-width:300px;min-width:170px}.name{font-weight:650;font-size:14px}.sub{display:block;font-size:10px;color:var(--muted);margin-top:7px;line-height:1.6}.date{white-space:nowrap;font-variant-numeric:tabular-nums}.time{display:block;color:var(--muted);font-size:12px;margin-top:6px}.badge{display:inline-block;border-radius:5px;padding:6px 9px;background:#edf0ed;color:#52635a;white-space:nowrap;font-size:11px;font-weight:600}.badge[data-status="予定確定"]{background:#e9f0fb;color:#365b96}.badge[data-status="日程調整中"]{background:#fff2d9;color:#946522}.badge[data-status="結果待ち"]{background:#f1eafa;color:#77539b}.badge[data-status="決定"]{background:#e3f0e7;color:#297048}.badge[data-status="見送り"],.badge[data-status="辞退"]{background:#f7e9e7;color:#9b625b}.memo{max-width:300px;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.7;color:#56675d;font-size:12px}.link{font-size:12px;text-decoration:none}.edit{border:1px solid var(--line);background:white;border-radius:7px;padding:7px 12px;color:var(--ink)}.empty{text-align:center;padding:70px 24px;color:var(--muted);line-height:1.9}.empty strong{display:block;color:var(--ink);font-size:18px;margin-bottom:8px}.bottom{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}.pages{display:flex;gap:10px;align-items:center}.pages button{background:white;border:1px solid var(--line);border-radius:6px;padding:6px 10px;color:var(--ink)}footer{display:flex;justify-content:space-between;gap:20px;margin-top:20px;color:var(--muted);font-size:11px}.notice{border-radius:9px;padding:14px 16px;margin-bottom:18px;background:#fbecea;color:#8f3d35;line-height:1.7;overflow-wrap:anywhere}.notice[hidden]{display:none}dialog{border:0;padding:0;border-radius:15px;box-shadow:0 25px 100px #12332630;width:min(660px,calc(100% - 28px));max-height:92dvh;color:var(--ink)}dialog::backdrop{background:#122f2860;backdrop-filter:blur(3px)}.dialoghead{padding:24px 28px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.dialoghead h2{font-size:20px;margin:0}.close{border:0;background:none;color:var(--muted);font-size:24px;padding:0 5px}.formbody{padding:24px 28px;display:grid;gap:20px}.field{display:flex;flex-direction:column;gap:8px}.field label{font-size:12px;font-weight:600}.required{color:#ad5d36;font-size:10px;margin-left:6px}.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #d9e1d8;border-radius:8px;color:var(--ink);background:#fff;line-height:1.6}.field textarea{min-height:96px;resize:vertical}.field small{font-size:11px;color:var(--muted);line-height:1.6}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.actions{padding:18px 28px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center;background:#fafbf8}.actions div{display:flex;gap:10px}.updated{font-size:10px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:14px 22px;border-radius:10px;box-shadow:0 5px 20px #0002;z-index:10}.toast[hidden]{display:none}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:800px){.shell{padding:24px 18px}header{margin-bottom:28px}.account{max-width:160px;overflow-wrap:anywhere}h1{font-size:25px}.intro{align-items:start}.intro p{font-size:12px}.metrics{grid-template-columns:repeat(2,1fr);gap:10px}.metric{padding:16px}.metric strong{font-size:25px}.toolbar{padding:14px}.search{flex-basis:100%}.filter{flex:1}.toolbar .btn{padding:10px}.two{grid-template-columns:1fr}.formbody,.dialoghead{padding:20px}.actions{padding:16px 20px}.updated{max-width:45%}footer{flex-direction:column;gap:8px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header><div class="brand"><div class="logo" aria-hidden="true">▦</div><div><span class="eyebrow">INTERVIEW WORKSPACE</span><strong>顔合わせ管理</strong></div></div><div class="account"><span class="secure">● 組織内限定</span><span id="email">アカウントを確認中</span></div></header>
+    <section class="intro"><div><h1>出会いと、その先を記録する。</h1><p>エンジニアの顔合わせ予定・進捗・メモを、ひとつの場所に。</p></div><button class="btn primary" id="new" disabled>＋ 顔合わせを登録</button></section>
+    <div id="error" class="notice" role="alert" hidden></div>
+    <section class="metrics" aria-label="進捗サマリー"><div class="metric"><span>すべての顔合わせ</span><strong id="total">—</strong></div><div class="metric"><span>日程調整中</span><strong id="adjusting">—</strong></div><div class="metric"><span>これからの予定</span><strong id="upcoming">—</strong></div><div class="metric"><span>結果待ち</span><strong id="waiting">—</strong></div></section>
+    <section class="panel" aria-label="顔合わせ一覧">
+      <div class="toolbar"><div class="search"><label class="sr" for="search">名前・メモで検索</label><input id="search" type="search" placeholder="名前・メモで検索" disabled></div><div class="filter"><label class="sr" for="statusFilter">面接ステータスで絞り込み</label><select id="statusFilter" disabled><option value="">すべてのステータス</option></select></div><div class="filter"><label class="sr" for="sort">並べ替え</label><select id="sort" disabled><option value="updated">更新が新しい順</option><option value="date">顔合わせ日時が近い順</option><option value="name">名前順</option></select></div><button class="btn" id="reload">↻ 再読み込み</button></div>
+      <div class="tablewrap"><table id="table" hidden><thead><tr><th>エンジニア</th><th>顔合わせ日時 · 日本時間</th><th>ステータス</th><th>顔合わせ後メモ</th><th>Slack</th><th><span class="sr">操作</span></th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="empty" id="empty" role="status">データを読み込んでいます…</div>
+      <div class="bottom"><span id="count">—</span><div class="pages"><button id="prev" disabled aria-label="前のページ">←</button><span id="page">1 / 1</span><button id="next" disabled aria-label="次のページ">→</button></div></div>
+    </section>
+    <footer><span>is-tech.co.jp のアカウントのみ利用できます。日時はすべて日本時間です。</span><a id="sheet" target="_blank" rel="noopener noreferrer" hidden>スプレッドシートを開く ↗</a></footer>
+  </div>
+  <dialog id="editor" aria-labelledby="editorTitle"><form id="form"><div class="dialoghead"><h2 id="editorTitle">顔合わせを登録</h2><button class="close" id="close" type="button" aria-label="閉じる">×</button></div><fieldset id="fields" style="border:0;margin:0;padding:0"><div class="formbody"><div class="notice" id="formError" role="alert" hidden></div><div class="field"><label for="name">エンジニア名<span class="required">必須</span></label><input id="name" name="name" maxlength="120" placeholder="例：山田 太郎" required autocomplete="off"></div><div class="two"><div class="field"><label for="scheduledAt">顔合わせ日時</label><input id="scheduledAt" name="scheduledAt" type="datetime-local" min="2000-01-01T00:00" max="2199-12-31T23:59"><small>日本時間。日程調整中は空欄でも登録できます。</small></div><div class="field"><label for="status">面接ステータス<span class="required">必須</span></label><select id="status" name="status" required></select></div></div><div class="field"><label for="afterMemo">顔合わせ後メモ</label><textarea id="afterMemo" name="afterMemo" maxlength="10000" placeholder="スキル、印象、確認できたこと、懸念点など"></textarea></div><div class="field"><label for="otherMemo">その他メモ</label><textarea id="otherMemo" name="otherMemo" maxlength="10000" placeholder="所属会社、対象案件、事前確認事項、次の対応など"></textarea></div><div class="field"><label for="slackUrl">対応Slack</label><input id="slackUrl" name="slackUrl" type="url" maxlength="2000" placeholder="https://ワークスペース.slack.com/archives/…"><small>関連するチャンネル・メッセージ・スレッドのリンク。</small></div></div></fieldset><div class="actions"><span class="updated" id="updated"></span><div><button class="btn" id="cancel" type="button">キャンセル</button><button class="btn primary" id="save" type="submit">登録する</button></div></div></form></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script>
+    'use strict';
+    const $ = id => document.getElementById(id);
+    let interviews = [], statuses = [], active = null, page = 1, busy = false, loading = false, toastTimer;
+    const pageSize = 20;
+    const fields = ['name','scheduledAt','status','afterMemo','otherMemo','slackUrl'];
+    function rpc(name, payload) {
+      return new Promise((resolve, reject) => {
+        if (!(window.google && google.script && google.script.run)) return reject(new Error('Google Apps Scriptの公開URLから開いてください。'));
+        const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+        if (name === 'getAppData') runner.getAppData(); else if (name === 'saveInterview') runner.saveInterview(payload);
+      });
+    }
+    function showError(id, error) { $(id).textContent = error && error.message ? error.message : '処理に失敗しました。再度お試しください。'; $(id).hidden = false; }
+    function toast(message) { clearTimeout(toastTimer); $('toast').textContent = message; $('toast').hidden = false; toastTimer = setTimeout(() => $('toast').hidden = true, 4500); }
+    function node(tag, text, cls) { const el = document.createElement(tag); if (text != null) el.textContent = text; if (cls) el.className = cls; return el; }
+    function validSlack(url) { try { const u = new URL(url); return u.protocol === 'https:' && !u.username && !u.password && !u.port && /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)?slack\.com$/i.test(u.hostname) && /^\/(archives|client)\//.test(u.pathname); } catch { return false; } }
+    function jstNow() { const d = new Date(Date.now() + 9 * 3600000); return d.toISOString().slice(0,16); }
+    function displayDate(value) { if (!value) return '日程未定'; const d = new Date(value + ':00+09:00'); return new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'2-digit',day:'2-digit',weekday:'short'}).format(d); }
+    function render() {
+      $('total').textContent = interviews.length;
+      $('adjusting').textContent = interviews.filter(x => x.status === '日程調整中').length;
+      $('upcoming').textContent = interviews.filter(x => x.status === '予定確定' && x.scheduledAt >= jstNow()).length;
+      $('waiting').textContent = interviews.filter(x => x.status === '結果待ち').length;
+      const q = $('search').value.trim().toLocaleLowerCase('ja');
+      const status = $('statusFilter').value;
+      const list = interviews.filter(x => (!status || x.status === status) && (!q || [x.name,x.afterMemo,x.otherMemo].join('\n').toLocaleLowerCase('ja').includes(q)));
+      list.sort((a,b) => $('sort').value === 'name' ? a.name.localeCompare(b.name,'ja') : $('sort').value === 'date' ? (a.scheduledAt || '9999').localeCompare(b.scheduledAt || '9999') : b.updatedAt.localeCompare(a.updatedAt));
+      const pages = Math.max(1,Math.ceil(list.length / pageSize)); page = Math.max(1,Math.min(page,pages));
+      $('rows').replaceChildren();
+      list.slice((page-1)*pageSize,page*pageSize).forEach(item => {
+        const tr = node('tr');
+        const who = node('td'); who.append(node('div',item.name,'name'),node('span','更新 ' + new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(item.updatedAt)),'sub')); tr.append(who);
+        const when = node('td',displayDate(item.scheduledAt),'date'); if (item.scheduledAt) when.append(node('span',item.scheduledAt.slice(0,4) + '年 · ' + item.scheduledAt.slice(11),'time')); tr.append(when);
+        const state = node('td'), badge = node('span',item.status,'badge'); badge.dataset.status = item.status; state.append(badge); tr.append(state);
+        const memo = node('td'); memo.append(node('div',item.afterMemo || '—','memo')); tr.append(memo);
+        const slack = node('td'); if (item.slackUrl && validSlack(item.slackUrl)) { const a = node('a','開く ↗','link'); a.href = item.slackUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('aria-label',item.name + 'のSlackを開く'); slack.append(a); } else slack.textContent = '—'; tr.append(slack);
+        const action = node('td'), button = node('button','編集','edit'); button.setAttribute('aria-label',item.name + 'の顔合わせを編集'); button.addEventListener('click',() => edit(item)); action.append(button); tr.append(action);
+        $('rows').append(tr);
+      });
+      $('table').hidden = list.length === 0;
+      $('empty').hidden = list.length > 0;
+      if (!list.length) { $('empty').replaceChildren(node('strong',interviews.length ? '条件に合う顔合わせがありません' : '最初の顔合わせを登録しましょう')); $('empty').append(node('span',interviews.length ? '検索語やステータスを変更してください。' : '「＋ 顔合わせを登録」から予定とメモを追加できます。')); }
+      $('count').textContent = list.length ? ((page-1)*pageSize+1) + '–' + Math.min(page*pageSize,list.length) + ' / ' + list.length + '件' : '0件';
+      $('page').textContent = page + ' / ' + pages; $('prev').disabled = page <= 1; $('next').disabled = page >= pages;
+    }
+    async function load() {
+      if (loading) return; loading = true; $('reload').disabled = true; $('error').hidden = true;
+      try {
+        const data = await rpc('getAppData'); interviews = data.interviews; statuses = data.statuses;
+        $('email').textContent = data.email;
+        $('statusFilter').replaceChildren(new Option('すべてのステータス',''),...statuses.map(s => new Option(s,s)));
+        $('status').replaceChildren(...statuses.map(s => new Option(s,s)));
+        $('sheet').href = data.spreadsheetUrl; $('sheet').hidden = false;
+        ['new','search','sort','statusFilter'].forEach(id => $(id).disabled = false); render();
+      } catch (e) { showError('error',e); if (!interviews.length) $('empty').textContent = 'データを取得できませんでした。上のメッセージを確認し、再読み込みしてください。'; }
+      finally { loading = false; $('reload').disabled = false; }
+    }
+    function edit(item) {
+      active = item ? {...item} : null; $('form').reset(); $('formError').hidden = true;
+      fields.forEach(key => $(key).value = item ? item[key] : key === 'status' ? statuses[0] : '');
+      $('editorTitle').textContent = item ? '顔合わせを編集' : '顔合わせを登録'; $('save').textContent = item ? '更新する' : '登録する';
+      $('updated').textContent = item ? '更新者: ' + item.updatedBy + '\nバージョン ' + item.version : '組織内で共有されます';
+      $('editor').showModal(); $('name').focus();
+    }
+    function dirty() { return fields.some(key => $(key).value !== (active ? active[key] : key === 'status' ? statuses[0] : '')); }
+    function close() { if (busy) return; if (dirty() && !confirm('保存していない変更を破棄しますか？')) return; $('editor').close(); }
+    $('new').addEventListener('click',() => edit(null)); $('close').addEventListener('click',close); $('cancel').addEventListener('click',close);
+    $('editor').addEventListener('cancel',e => {e.preventDefault();close();});
+    window.addEventListener('beforeunload',e => {if ($('editor').open && dirty()) {e.preventDefault(); e.returnValue='';}});
+    $('form').addEventListener('submit',async e => {
+      e.preventDefault(); if (busy) return; $('formError').hidden = true;
+      const input = Object.fromEntries(fields.map(key => [key,$(key).value]));
+      if (input.slackUrl && !validSlack(input.slackUrl)) {showError('formError',new Error('Slackのチャンネル・メッセージ・スレッドのURLを入力してください。'));return;}
+      if (active) {input.id=active.id;input.version=active.version;}
+      busy = true; $('fields').disabled = true; ['save','cancel','close'].forEach(id => $(id).disabled = true); $('save').textContent = '保存中…';
+      try { const saved = await rpc('saveInterview',input); interviews = interviews.filter(x => x.id !== saved.id).concat(saved); render(); $('editor').close(); toast(active ? '顔合わせを更新しました' : '顔合わせを登録しました'); }
+      catch(error) {showError('formError',error); $('formError').scrollIntoView({block:'nearest'});}
+      finally {busy=false;$('fields').disabled=false;['save','cancel','close'].forEach(id=>$(id).disabled=false);$('save').textContent=active?'更新する':'登録する';}
+    });
+    ['search','statusFilter','sort'].forEach(id => $(id).addEventListener(id==='search'?'input':'change',() => {page=1;render();}));
+    $('prev').addEventListener('click',()=>{page--;render();});$('next').addEventListener('click',()=>{page++;render();});$('reload').addEventListener('click',load);
+    load();
+  </script>
+</body>
+</html>
