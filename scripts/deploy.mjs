@@ -9,14 +9,22 @@ const clasp = path.join(root, 'node_modules/@google/clasp/build/src/index.js');
 const auth = path.join(root, '.clasprc.json');
 const scriptId = '1Zt1Atm-qy3rn9LLB-o3_5n-sjCRSBDZk9uKtTiZfU1sq6DTaU0CJyszr';
 const deploymentId = 'AKfycbzgMFGperHC8DkTDXMgREGQuhx1DEeqGdEgkkTuWci2GeCJiYrI_0y5HF87cuvH7aIg';
-function run(args, {capture = false, cwd = root} = {}) {
-  const result = spawnSync(process.execPath, args, {cwd, encoding: 'utf8', stdio: capture ? 'pipe' : 'inherit'});
+function execute(command, args, {capture = false, cwd = root} = {}) {
+  const result = spawnSync(command, args, {cwd, encoding: 'utf8', stdio: capture ? 'pipe' : 'inherit'});
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(capture ? result.stderr || result.stdout : '処理に失敗しました。公開更新は中断しました。');
   return result.stdout;
 }
+function run(args, options) { return execute(process.execPath, args, options); }
+function git(args, options = {}) { return execute('git', args, {capture: true, ...options}).trim(); }
 function gas(args, options) { return run([clasp, '--auth', auth, ...args], options); }
+function requireCleanMain() {
+  if (git(['branch', '--show-current']) !== 'main') throw new Error('mainブランチからデプロイしてください。');
+  if (git(['status', '--porcelain', '--untracked-files=all'])) throw new Error('未コミットの変更があります。すべての変更をコミットしてからデプロイしてください。');
+}
 try {
+  const checkOnly = process.argv[2] === '--check';
+  if (!checkOnly) requireCleanMain();
   if (JSON.parse(readFileSync('.clasp.json', 'utf8')).scriptId !== scriptId) throw new Error('GASプロジェクトIDが想定と異なります。');
   const manifest = JSON.parse(readFileSync('appsscript.json', 'utf8'));
   if (manifest.webapp.executeAs !== 'USER_DEPLOYING' || manifest.webapp.access !== 'DOMAIN') throw new Error('組織内限定の公開設定を確認してください。');
@@ -31,12 +39,21 @@ try {
   writeFileSync(path.join(backup, '.clasp.json'), JSON.stringify({scriptId, rootDir: '.'}));
   gas(['--project', path.join(backup, '.clasp.json'), 'pull'], {cwd: backup});
   console.log('更新前のGASコードを保存しました:', backup);
-  if (process.argv[2] === '--check') {
+  if (checkOnly) {
     console.log('接続・バックアップ確認が完了しました。コード転送・公開更新は行っていません。');
     process.exit(0);
   }
+  requireCleanMain();
+  const commit = git(['rev-parse', 'HEAD']);
+  git(['push', 'origin', 'main'], {capture: false});
+  const remoteCommit = git(['ls-remote', '--exit-code', 'origin', 'refs/heads/main']).split(/\s+/)[0];
+  if (remoteCommit !== commit) throw new Error('GitHubのmainが公開対象のコミットと一致しません。');
+  requireCleanMain();
+  if (git(['rev-parse', 'HEAD']) !== commit) throw new Error('処理中にコミットが変わりました。再実行してください。');
+  console.log('GitHubへの反映を確認しました:', commit);
   gas(['push', '--force']);
-  gas(['create-deployment', '--deploymentId', deploymentId, '--description', process.argv[2] || `interview-manager ${new Date().toISOString()}`]);
+  const description = `${commit.slice(0, 12)} ${process.argv[2] || 'interview-manager'}`;
+  gas(['create-deployment', '--deploymentId', deploymentId, '--description', description]);
   gas(['list-deployments']);
 } catch (error) {
   console.error(error.message);
