@@ -6,16 +6,16 @@ import {test} from 'node:test';
 const source = readFileSync(new URL('./Code.gs', import.meta.url), 'utf8');
 function harness() {
   let email = 'member@is-tech.co.jp', effective = 'ken.kinoshita@is-tech.co.jp', unlocked = 0;
-  const data = [['ID','エンジニア名','顔合わせ日時（日本時間）','面接ステータス','顔合わせ後メモ','その他メモ','対応Slack','バージョン','作成日時','作成者','更新日時','更新者']];
+  const data = [['ID','エンジニア名','顔合わせ日時（日本時間）','面接ステータス','顔合わせ後メモ','その他メモ','対応Slack','バージョン','作成日時','作成者','更新日時','更新者','Google Meet URL']];
   const permissions = [{type:'user',role:'owner',emailAddress:effective},{type:'domain',role:'reader',domain:'is-tech.co.jp',allowFileDiscovery:false}];
   const writes = [];
-  const sheet = {getLastRow:()=>data.length,getRange:(r,c,n,w)=>({getValues:()=>data.slice(r-1,r-1+n).map(row=>row.slice(c-1,c-1+w))})};
+  const sheet = {getLastRow:()=>data.length,getRange:(r,c,n,w)=>({getValues:()=>data.slice(r-1,r-1+n).map(row=>Array.from({length:w},(_,i)=>row[c-1+i] ?? '')),setValues:values=>{values.forEach((row,i)=>row.forEach((v,j)=>{data[r-1+i][c-1+j]=v;}));}})};
   const sandbox = {
     console, Date, Session:{getActiveUser:()=>({getEmail:()=>email}),getEffectiveUser:()=>({getEmail:()=>effective})},
     PropertiesService:{getScriptProperties:()=>({getProperty:k=>k==='SPREADSHEET_ID'?'test-sheet':k==='SETUP_READY'?'true':null})},
     Drive:{Permissions:{list:()=>({permissions})}},
     DriveApp:{getFileById:()=>({getUrl:()=>'https://example.invalid/sheet',isShareableByEditors:()=>false})},
-    SpreadsheetApp:{openById:()=>({getSheetByName:()=>sheet})},
+    SpreadsheetApp:{flush:()=>{},openById:()=>({getSheetByName:()=>sheet})},
     LockService:{getScriptLock:()=>({waitLock:()=>{},releaseLock:()=>unlocked++})},
     Utilities:{getUuid:()=>'10000000-0000-4000-8000-000000000001',formatDate:d=>new Date(d.getTime()+9*3600000).toISOString().slice(0,16)},
     Sheets:{Spreadsheets:{Values:{append:(body,id,range,options)=>{writes.push({body,options});data.push(body.values[0]);},update:(body,id,range,options)=>{writes.push({body,options});const row=Number(range.match(/!A(\d+)/)[1]);data[row-1]=body.values[0];}}}}
@@ -75,4 +75,35 @@ test('HTML内のスクリプトに構文エラーがない',()=>{new vm.Script(h
 test('公開設定が組織内限定・指定所有者の実行になっている',()=>{
   const manifest=JSON.parse(readFileSync(new URL('./appsscript.json',import.meta.url),'utf8'));
   assert.deepEqual(manifest.webapp,{executeAs:'USER_DEPLOYING',access:'DOMAIN'});
+});
+
+test('Google Meet URLを登録・更新・削除でき、既存メモを維持する',()=>{
+  const h=harness();
+  const saved=h.api.saveInterview({...input,meetUrl:'https://meet.google.com/abc-defg-hij?authuser=0',afterMemo:'既存メモ'});
+  assert.equal(h.api.getAppData().interviews[0].meetUrl,saved.meetUrl);
+  const updated=h.api.saveInterview({...saved,meetUrl:'https://meet.google.com/xyz-abcd-efg'});
+  assert.equal(updated.meetUrl,'https://meet.google.com/xyz-abcd-efg');
+  assert.equal(updated.afterMemo,'既存メモ');
+  assert.equal(h.api.saveInterview({...updated,meetUrl:''}).meetUrl,'');
+});
+test('Google Meet以外のURL・偽装URL・不正な値を拒否する',()=>{
+  const h=harness();
+  for(const meetUrl of ['http://meet.google.com/abc-defg-hij','https://meet.google.com.evil.test/abc-defg-hij','https://user@meet.google.com/abc-defg-hij','https://meet.google.com:443/abc-defg-hij','javascript:alert(1)','https://meet.google.com/', 'https://meet.google.com/abc-defg-hij?q=<script>', 123]) {
+    assert.throws(()=>h.api.saveInterview({...input,meetUrl}));
+  }
+  assert.equal(h.writes.length,0);
+});
+test('旧12列のデータを保持してMeet列を一度だけ追加する',()=>{
+  const h=harness();const saved=h.api.saveInterview(input);
+  h.data[0].pop();h.data[1].pop();
+  assert.equal(h.api.getAppData().interviews[0].meetUrl,'');
+  assert.equal(h.data[0][12],'Google Meet URL');
+  assert.equal(h.api.getAppData().interviews[0].id,saved.id);
+  const updated=h.api.saveInterview({...saved,meetUrl:'https://meet.google.com/abc-defg-hij'});
+  assert.equal(updated.version,2);assert.equal(h.data[0].length,13);
+});
+test('Meet追加先に別の見出しがある場合は上書きしない',()=>{
+  const h=harness();h.data[0][12]='既存の別項目';
+  assert.throws(()=>h.api.getAppData(),/列構成/);
+  assert.equal(h.data[0][12],'既存の別項目');
 });

@@ -3,7 +3,7 @@ const CONFIG = Object.freeze({
   owner: 'ken.kinoshita@is-tech.co.jp', domain: 'is-tech.co.jp',
   title: 'エンジニア顔合わせ管理', sheet: '顔合わせ',
   statuses: ['日程調整中', '予定確定', '実施済み', '結果待ち', '決定', '見送り', '辞退'],
-  headers: ['ID', 'エンジニア名', '顔合わせ日時（日本時間）', '面接ステータス', '顔合わせ後メモ', 'その他メモ', '対応Slack', 'バージョン', '作成日時', '作成者', '更新日時', '更新者']
+  headers: ['ID', 'エンジニア名', '顔合わせ日時（日本時間）', '面接ステータス', '顔合わせ後メモ', 'その他メモ', '対応Slack', 'バージョン', '作成日時', '作成者', '更新日時', '更新者', 'Google Meet URL']
 });
 
 function requireUser_() {
@@ -83,15 +83,29 @@ function assertSheetSecurity_(id) {
   if (DriveApp.getFileById(id).isShareableByEditors()) throw new Error('保存先の再共有を無効にしてください。');
 }
 
-function storage_() {
+function storage_(lockHeld) {
   const props = PropertiesService.getScriptProperties();
   const id = props.getProperty('SPREADSHEET_ID');
   if (!id || props.getProperty('SETUP_READY') !== 'true') throw new Error('初期設定が完了していません。');
   assertSheetSecurity_(id);
   const sheet = SpreadsheetApp.openById(id).getSheetByName(CONFIG.sheet);
   if (!sheet) throw new Error('保存先のシートが見つかりません。');
+  function checkHeaders() {
+    const headers = sheet.getRange(1, 1, 1, CONFIG.headers.length).getValues()[0];
+    if (JSON.stringify(headers) === JSON.stringify(CONFIG.headers)) return;
+    if (JSON.stringify(headers.slice(0, 12)) !== JSON.stringify(CONFIG.headers.slice(0, 12)) || headers[12]) {
+      throw new Error('保存先の列構成が変更されています。');
+    }
+    // 既存12列は移動せず、末尾にMeet列を追加する。
+    sheet.getRange(1, 13, 1, 1).setValues([['Google Meet URL']]);
+    SpreadsheetApp.flush();
+  }
   const headers = sheet.getRange(1, 1, 1, CONFIG.headers.length).getValues()[0];
-  if (JSON.stringify(headers) !== JSON.stringify(CONFIG.headers)) throw new Error('保存先の列構成が変更されています。');
+  if (JSON.stringify(headers) !== JSON.stringify(CONFIG.headers)) {
+    const lock = lockHeld ? null : LockService.getScriptLock();
+    if (lock) lock.waitLock(30000);
+    try { checkHeaders(); } finally { if (lock) lock.releaseLock(); }
+  }
   return {id: id, sheet: sheet};
 }
 
@@ -123,7 +137,7 @@ function rows_(sheet) {
 function fromRow_(r) {
   return {id: String(r[0]), name: String(r[1]), scheduledAt: String(r[2]), status: String(r[3]),
     afterMemo: String(r[4]), otherMemo: String(r[5]), slackUrl: String(r[6]), version: Number(r[7]),
-    createdAt: String(r[8]), createdBy: String(r[9]), updatedAt: String(r[10]), updatedBy: String(r[11])};
+    createdAt: String(r[8]), createdBy: String(r[9]), updatedAt: String(r[10]), updatedBy: String(r[11]), meetUrl: String(r[12] || '')};
 }
 
 function validate_(input) {
@@ -136,7 +150,7 @@ function validate_(input) {
     return value;
   }
   const item = {id: field('id', 80), name: field('name', 120), scheduledAt: field('scheduledAt', 16),
-    status: field('status', 30), afterMemo: field('afterMemo', 10000), otherMemo: field('otherMemo', 10000), slackUrl: field('slackUrl', 2000)};
+    status: field('status', 30), afterMemo: field('afterMemo', 10000), otherMemo: field('otherMemo', 10000), slackUrl: field('slackUrl', 2000), meetUrl: field('meetUrl', 2000)};
   if (!item.name) throw new Error('エンジニア名を入力してください。');
   if (!CONFIG.statuses.includes(item.status)) throw new Error('面接ステータスを選択してください。');
   if (item.scheduledAt) {
@@ -149,10 +163,15 @@ function validate_(input) {
   if (item.slackUrl && !/^https:\/\/(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)?slack\.com\/(?:archives|client)\/[^\s<>"\\]+$/i.test(item.slackUrl)) {
     throw new Error('Slackのチャンネル・メッセージ・スレッドのHTTPS URLを入力してください。');
   }
+  if (item.meetUrl && !validMeetUrl_(item.meetUrl)) throw new Error('Google MeetのHTTPS URLを入力してください。');
   if (item.id && !/^[0-9a-f-]{36}$/i.test(item.id)) throw new Error('IDが正しくありません。');
   if (item.id && (!Number.isInteger(input.version) || input.version < 1)) throw new Error('バージョンが正しくありません。');
   item.version = input.version;
   return item;
+}
+
+function validMeetUrl_(url) {
+  return /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}(?:\?[^\s<>"\\#]*)?$/i.test(url);
 }
 
 function saveInterview(input) {
@@ -161,7 +180,7 @@ function saveInterview(input) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
-    const store = storage_();
+    const store = storage_(true);
     let previous;
     let rowNumber;
     if (item.id) {
@@ -174,12 +193,12 @@ function saveInterview(input) {
     const now = new Date().toISOString();
     const row = [previous ? previous.id : Utilities.getUuid(), item.name, item.scheduledAt, item.status,
       item.afterMemo, item.otherMemo, item.slackUrl, previous ? previous.version + 1 : 1,
-      previous ? previous.createdAt : now, previous ? previous.createdBy : email, now, email];
+      previous ? previous.createdAt : now, previous ? previous.createdBy : email, now, email, item.meetUrl];
     // RAWで書き込み、メモ先頭の「=」等を数式として実行させない。
     if (previous) {
-      Sheets.Spreadsheets.Values.update({values: [row]}, store.id, "'" + CONFIG.sheet + "'!A" + rowNumber + ':L' + rowNumber, {valueInputOption: 'RAW'});
+      Sheets.Spreadsheets.Values.update({values: [row]}, store.id, "'" + CONFIG.sheet + "'!A" + rowNumber + ':M' + rowNumber, {valueInputOption: 'RAW'});
     } else {
-      Sheets.Spreadsheets.Values.append({values: [row]}, store.id, "'" + CONFIG.sheet + "'!A:L", {valueInputOption: 'RAW', insertDataOption: 'OVERWRITE'});
+      Sheets.Spreadsheets.Values.append({values: [row]}, store.id, "'" + CONFIG.sheet + "'!A:M", {valueInputOption: 'RAW', insertDataOption: 'OVERWRITE'});
     }
     return fromRow_(row);
   } finally { lock.releaseLock(); }

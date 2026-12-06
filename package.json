@@ -4,9 +4,17 @@
   "private": true,
   "description": "Google Workspace組織内向けエンジニア顔合わせ管理",
   "scripts": {
-    "test": "node --test test.mjs"
+    "test": "node --test test.mjs",
+    "gas:login": "clasp --auth .clasprc.json login",
+    "gas:status": "clasp --auth .clasprc.json show-authorized-user && clasp show-file-status",
+    "gas:deployments": "clasp --auth .clasprc.json list-deployments",
+    "gas:deploy": "node scripts/deploy.mjs",
+    "gas:check": "node scripts/deploy.mjs --check"
   },
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "@google/clasp": "3.4.1"
   }
 }

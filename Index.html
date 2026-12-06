@@ -15,20 +15,20 @@
     <section class="metrics" aria-label="進捗サマリー"><div class="metric"><span>すべての顔合わせ</span><strong id="total">—</strong></div><div class="metric"><span>日程調整中</span><strong id="adjusting">—</strong></div><div class="metric"><span>これからの予定</span><strong id="upcoming">—</strong></div><div class="metric"><span>結果待ち</span><strong id="waiting">—</strong></div></section>
     <section class="panel" aria-label="顔合わせ一覧">
       <div class="toolbar"><div class="search"><label class="sr" for="search">名前・メモで検索</label><input id="search" type="search" placeholder="名前・メモで検索" disabled></div><div class="filter"><label class="sr" for="statusFilter">面接ステータスで絞り込み</label><select id="statusFilter" disabled><option value="">すべてのステータス</option></select></div><div class="filter"><label class="sr" for="sort">並べ替え</label><select id="sort" disabled><option value="updated">更新が新しい順</option><option value="date">顔合わせ日時が近い順</option><option value="name">名前順</option></select></div><button class="btn" id="reload">↻ 再読み込み</button></div>
-      <div class="tablewrap"><table id="table" hidden><thead><tr><th>エンジニア</th><th>顔合わせ日時 · 日本時間</th><th>ステータス</th><th>顔合わせ後メモ</th><th>Slack</th><th><span class="sr">操作</span></th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="tablewrap"><table id="table" hidden><thead><tr><th>エンジニア</th><th>顔合わせ日時 · 日本時間</th><th>ステータス</th><th>顔合わせ後メモ</th><th>Google Meet</th><th>Slack</th><th><span class="sr">操作</span></th></tr></thead><tbody id="rows"></tbody></table></div>
       <div class="empty" id="empty" role="status">データを読み込んでいます…</div>
       <div class="bottom"><span id="count">—</span><div class="pages"><button id="prev" disabled aria-label="前のページ">←</button><span id="page">1 / 1</span><button id="next" disabled aria-label="次のページ">→</button></div></div>
     </section>
     <footer><span>is-tech.co.jp のアカウントのみ利用できます。日時はすべて日本時間です。</span><a id="sheet" target="_blank" rel="noopener noreferrer" hidden>スプレッドシートを開く ↗</a></footer>
   </div>
-  <dialog id="editor" aria-labelledby="editorTitle"><form id="form"><div class="dialoghead"><h2 id="editorTitle">顔合わせを登録</h2><button class="close" id="close" type="button" aria-label="閉じる">×</button></div><fieldset id="fields" style="border:0;margin:0;padding:0"><div class="formbody"><div class="notice" id="formError" role="alert" hidden></div><div class="field"><label for="name">エンジニア名<span class="required">必須</span></label><input id="name" name="name" maxlength="120" placeholder="例：山田 太郎" required autocomplete="off"></div><div class="two"><div class="field"><label for="scheduledAt">顔合わせ日時</label><input id="scheduledAt" name="scheduledAt" type="datetime-local" min="2000-01-01T00:00" max="2199-12-31T23:59"><small>日本時間。日程調整中は空欄でも登録できます。</small></div><div class="field"><label for="status">面接ステータス<span class="required">必須</span></label><select id="status" name="status" required></select></div></div><div class="field"><label for="afterMemo">顔合わせ後メモ</label><textarea id="afterMemo" name="afterMemo" maxlength="10000" placeholder="スキル、印象、確認できたこと、懸念点など"></textarea></div><div class="field"><label for="otherMemo">その他メモ</label><textarea id="otherMemo" name="otherMemo" maxlength="10000" placeholder="所属会社、対象案件、事前確認事項、次の対応など"></textarea></div><div class="field"><label for="slackUrl">対応Slack</label><input id="slackUrl" name="slackUrl" type="url" maxlength="2000" placeholder="https://ワークスペース.slack.com/archives/…"><small>関連するチャンネル・メッセージ・スレッドのリンク。</small></div></div></fieldset><div class="actions"><span class="updated" id="updated"></span><div><button class="btn" id="cancel" type="button">キャンセル</button><button class="btn primary" id="save" type="submit">登録する</button></div></div></form></dialog>
+  <dialog id="editor" aria-labelledby="editorTitle"><form id="form"><div class="dialoghead"><h2 id="editorTitle">顔合わせを登録</h2><button class="close" id="close" type="button" aria-label="閉じる">×</button></div><fieldset id="fields" style="border:0;margin:0;padding:0"><div class="formbody"><div class="notice" id="formError" role="alert" hidden></div><div class="field"><label for="name">エンジニア名<span class="required">必須</span></label><input id="name" name="name" maxlength="120" placeholder="例：山田 太郎" required autocomplete="off"></div><div class="two"><div class="field"><label for="scheduledAt">顔合わせ日時</label><input id="scheduledAt" name="scheduledAt" type="datetime-local" min="2000-01-01T00:00" max="2199-12-31T23:59"><small>日本時間。日程調整中は空欄でも登録できます。</small></div><div class="field"><label for="status">面接ステータス<span class="required">必須</span></label><select id="status" name="status" required></select></div></div><div class="field"><label for="afterMemo">顔合わせ後メモ</label><textarea id="afterMemo" name="afterMemo" maxlength="10000" placeholder="スキル、印象、確認できたこと、懸念点など"></textarea></div><div class="field"><label for="otherMemo">その他メモ</label><textarea id="otherMemo" name="otherMemo" maxlength="10000" placeholder="所属会社、対象案件、事前確認事項、次の対応など"></textarea></div><div class="field"><label for="meetUrl">Google Meet URL</label><input id="meetUrl" name="meetUrl" type="url" maxlength="2000" placeholder="https://meet.google.com/abc-defg-hij"><small>参加用URLを登録すると、一覧から開けます（任意）。</small></div><div class="field"><label for="slackUrl">対応Slack</label><input id="slackUrl" name="slackUrl" type="url" maxlength="2000" placeholder="https://ワークスペース.slack.com/archives/…"><small>関連するチャンネル・メッセージ・スレッドのリンク。</small></div></div></fieldset><div class="actions"><span class="updated" id="updated"></span><div><button class="btn" id="cancel" type="button">キャンセル</button><button class="btn primary" id="save" type="submit">登録する</button></div></div></form></dialog>
   <div class="toast" id="toast" role="status" hidden></div>
   <script>
     'use strict';
     const $ = id => document.getElementById(id);
     let interviews = [], statuses = [], active = null, page = 1, busy = false, loading = false, toastTimer;
     const pageSize = 20;
-    const fields = ['name','scheduledAt','status','afterMemo','otherMemo','slackUrl'];
+    const fields = ['name','scheduledAt','status','afterMemo','otherMemo','slackUrl','meetUrl'];
     function rpc(name, payload) {
       return new Promise((resolve, reject) => {
         if (!(window.google && google.script && google.script.run)) return reject(new Error('Google Apps Scriptの公開URLから開いてください。'));
@@ -40,6 +40,7 @@
     function toast(message) { clearTimeout(toastTimer); $('toast').textContent = message; $('toast').hidden = false; toastTimer = setTimeout(() => $('toast').hidden = true, 4500); }
     function node(tag, text, cls) { const el = document.createElement(tag); if (text != null) el.textContent = text; if (cls) el.className = cls; return el; }
     function validSlack(url) { try { const u = new URL(url); return u.protocol === 'https:' && !u.username && !u.password && !u.port && /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)?slack\.com$/i.test(u.hostname) && /^\/(archives|client)\//.test(u.pathname); } catch { return false; } }
+    function validMeet(url) { return /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}(?:\?[^\s<>"\\#]*)?$/i.test(url); }
     function jstNow() { const d = new Date(Date.now() + 9 * 3600000); return d.toISOString().slice(0,16); }
     function displayDate(value) { if (!value) return '日程未定'; const d = new Date(value + ':00+09:00'); return new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'2-digit',day:'2-digit',weekday:'short'}).format(d); }
     function render() {
@@ -59,6 +60,7 @@
         const when = node('td',displayDate(item.scheduledAt),'date'); if (item.scheduledAt) when.append(node('span',item.scheduledAt.slice(0,4) + '年 · ' + item.scheduledAt.slice(11),'time')); tr.append(when);
         const state = node('td'), badge = node('span',item.status,'badge'); badge.dataset.status = item.status; state.append(badge); tr.append(state);
         const memo = node('td'); memo.append(node('div',item.afterMemo || '—','memo')); tr.append(memo);
+        const meet = node('td'); if (item.meetUrl && validMeet(item.meetUrl)) { const a = node('a','参加する ↗','link'); a.href = item.meetUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('aria-label',item.name + 'のGoogle Meetを開く'); meet.append(a); } else meet.textContent = '—'; tr.append(meet);
         const slack = node('td'); if (item.slackUrl && validSlack(item.slackUrl)) { const a = node('a','開く ↗','link'); a.href = item.slackUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('aria-label',item.name + 'のSlackを開く'); slack.append(a); } else slack.textContent = '—'; tr.append(slack);
         const action = node('td'), button = node('button','編集','edit'); button.setAttribute('aria-label',item.name + 'の顔合わせを編集'); button.addEventListener('click',() => edit(item)); action.append(button); tr.append(action);
         $('rows').append(tr);
@@ -96,6 +98,7 @@
     $('form').addEventListener('submit',async e => {
       e.preventDefault(); if (busy) return; $('formError').hidden = true;
       const input = Object.fromEntries(fields.map(key => [key,$(key).value]));
+      if (input.meetUrl && !validMeet(input.meetUrl.trim())) {showError('formError',new Error('Google MeetのHTTPS URLを入力してください。'));return;}
       if (input.slackUrl && !validSlack(input.slackUrl)) {showError('formError',new Error('Slackのチャンネル・メッセージ・スレッドのURLを入力してください。'));return;}
       if (active) {input.id=active.id;input.version=active.version;}
       busy = true; $('fields').disabled = true; ['save','cancel','close'].forEach(id => $(id).disabled = true); $('save').textContent = '保存中…';
