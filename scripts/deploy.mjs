@@ -16,7 +16,7 @@ function execute(command, args, {capture = false, cwd = root} = {}) {
   return result.stdout;
 }
 function run(args, options) { return execute(process.execPath, args, options); }
-function git(args, options = {}) { return execute('git', args, {capture: true, ...options}).trim(); }
+function git(args, options = {}) { return (execute('git', args, {capture: true, ...options}) || '').trim(); }
 function gas(args, options) { return run([clasp, '--auth', auth, ...args], options); }
 function requireCleanMain() {
   if (git(['branch', '--show-current']) !== 'main') throw new Error('mainブランチからデプロイしてください。');
