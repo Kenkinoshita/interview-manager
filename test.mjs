@@ -21,7 +21,7 @@ function harness() {
     Sheets:{Spreadsheets:{Values:{append:(body,id,range,options)=>{writes.push({body,options});data.push(body.values[0]);},update:(body,id,range,options)=>{writes.push({body,options});const row=Number(range.match(/!A(\d+)/)[1]);data[row-1]=body.values[0];}}}}
   };
   vm.createContext(sandbox); vm.runInContext(source,sandbox);
-  return {api:sandbox,data,permissions,writes,email:value=>email=value,effective:value=>effective=value,unlocked:()=>unlocked};
+  return {api:sandbox,sheet,data,permissions,writes,email:value=>email=value,effective:value=>effective=value,unlocked:()=>unlocked};
 }
 const input = {name:'テスト太郎',scheduledAt:'2026-12-10T14:30',status:'予定確定',afterMemo:'',otherMemo:'',slackUrl:'https://example.slack.com/archives/C123/p456'};
 
@@ -106,4 +106,16 @@ test('Meet追加先に別の見出しがある場合は上書きしない',()=>{
   const h=harness();h.data[0][12]='既存の別項目';
   assert.throws(()=>h.api.getAppData(),/列構成/);
   assert.equal(h.data[0][12],'既存の別項目');
+});
+
+test('改善投稿は認証と入力を検証しRAW保存して一覧取得できる',()=>{
+  const h=harness();h.api.requestSheet_=()=>({id:'test-sheet',sheet:h.sheet});
+  assert.throws(()=>h.api.postFeatureRequest(''),/改善内容/);
+  assert.throws(()=>h.api.postFeatureRequest('x'.repeat(10001)),/改善内容/);
+  h.api.postFeatureRequest('=改善要望');
+  assert.equal(h.writes[0].options.valueInputOption,'RAW');
+  assert.equal(h.api.listFeatureRequests()[0].text,'=改善要望');
+  h.email('outside@example.com');
+  assert.throws(()=>h.api.listFeatureRequests(),/ACCESS_DENIED/);
+  assert.throws(()=>h.api.postFeatureRequest('要望'),/ACCESS_DENIED/);
 });

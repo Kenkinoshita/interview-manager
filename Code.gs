@@ -203,3 +203,34 @@ function saveInterview(input) {
     return fromRow_(row);
   } finally { lock.releaseLock(); }
 }
+
+function requestSheet_() {
+  const store = storage_(true);
+  const ss = SpreadsheetApp.openById(store.id);
+  let sheet = ss.getSheetByName('改善要望');
+  if (!sheet) {
+    sheet = ss.insertSheet('改善要望');
+    sheet.getRange(1, 1, 1, 5).setValues([['ID','投稿内容','投稿日時','投稿者','状態']]);
+    sheet.setFrozenRows(1);
+  }
+  return {id: store.id, sheet: sheet};
+}
+function listFeatureRequests() {
+  requireUser_();
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const store = requestSheet_();
+    const count = store.sheet.getLastRow() - 1;
+    return count < 1 ? [] : store.sheet.getRange(2,1,count,5).getValues().map(r => ({id:String(r[0]),text:String(r[1]),createdAt:String(r[2]),createdBy:String(r[3]),status:String(r[4])})).reverse();
+  } finally {lock.releaseLock();}
+}
+function postFeatureRequest(text) {
+  const email = requireUser_();
+  if (typeof text !== 'string' || !text.trim() || text.length > 10000) throw new Error('改善内容を1〜10000文字で入力してください。');
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const store = requestSheet_();
+    Sheets.Spreadsheets.Values.append({values:[[Utilities.getUuid(),text.trim(),new Date().toISOString(),email,'未確認']]},store.id,"'改善要望'!A:E",{valueInputOption:'RAW',insertDataOption:'OVERWRITE'});
+    return true;
+  } finally {lock.releaseLock();}
+}
